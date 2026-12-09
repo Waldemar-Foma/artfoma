@@ -29,7 +29,6 @@
      padding: clamp(28px,4vw,56px);
      transition: transform .5s;
    }
-   .lab-teaser:hover { transform: translateY(-4px); color: #F2F1EC; }
    .lab-teaser .h2 { color: #F2F1EC; }
    .lab-teaser .bigtxt { font: italic 500 clamp(40px,5.6vw,92px)/1 var(--serif); color: var(--lime); }
    .lab-teaser .sm { font-size: 15px; color: #F2F1EC; opacity: .95; }
@@ -41,7 +40,6 @@
    .case-hero::after { content: ""; position: absolute; right: -8%; top: -20%; width: 44vw; aspect-ratio: 1; border-radius: 50%; border: 1.5px solid currentColor; opacity: .18; pointer-events: none; }
    .case-hero>.wrap { position: relative; z-index: 1; }
    .case-hero .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--pfg); text-decoration: underline; text-underline-offset: 6px; margin-bottom: 28px; }
-   .case-hero .back:hover { color: var(--pacc); }
    .case-hero .ct { font-size: clamp(76px,13vw,220px); line-height: .88; color: var(--pfg); }
    .meta { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-top: 48px; padding-top: 20px; border-top: 1px solid currentColor; font-size: 15px; color: var(--pfg); }
    .meta b { display: block; font-weight: 400; opacity: .8; font-size: 13px; margin-bottom: 4px; }
@@ -63,7 +61,6 @@
    .cols .h3 { color: var(--ink); }
    .next { margin-top: 90px; padding-top: 28px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
    .next button, .next a { font: 600 clamp(30px,4.2vw,62px)/1 var(--sans); letter-spacing: -.04em; text-decoration: underline; text-underline-offset: 10px; min-height: 44px; color: var(--ink); }
-   .next button:hover, .next a:hover { color: var(--acc); }
    
    /* =========================================
       STUDIO
@@ -304,10 +301,6 @@
      color: var(--ink);
      transition: background .2s, border-color .2s;
    }
-   .team-tags span:hover {
-     background: var(--hl);
-     border-color: var(--ink);
-   }
    
    /* =========================================
       CREATIVE LAB (САМА СТРАНИЦА)
@@ -317,9 +310,7 @@
    .lab .eyebrow { color: var(--mint); border-color: rgba(242,241,236,.4); }
    .lab .eyebrow::before { background: var(--lime); box-shadow: none; }
    .lab .lead { color: #F2F1EC; opacity: .95; }
-   .lab a:hover, .lab .link:hover { color: #F2F1EC; background: none; text-decoration: underline; }
    .lab-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 24px; color: #F2F1EC; text-decoration: underline; text-underline-offset: 6px; }
-   .lab-back:hover { color: var(--mint); }
    .lab-card { margin-top: 56px; background: transparent; border: 1px solid rgba(242,241,236,.4); border-radius: 6px; padding: clamp(16px,2.4vw,28px); }
    .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
    .lab-grid .lab-card { margin-top: 0; }
@@ -329,7 +320,7 @@
    #snake { display: block; width: 100%; aspect-ratio: 20/14; border-radius: 4px; background: rgba(0,0,0,.18); touch-action: none; }
    .snake-ctl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
    .snake-ctl button { min-height: 46px; padding: 0 18px; border: 1.5px solid #F2F1EC; border-radius: 999px; color: #F2F1EC; font-weight: 600; background: transparent; }
-   .snake-ctl button:hover, .snake-ctl button.on { background: #F2F1EC; color: var(--acc); }
+   .snake-ctl button.on { background: #F2F1EC; color: var(--acc); }
    .msg { margin-top: 10px; font-size: 14px; color: #F2F1EC; min-height: 20px; }
    .lab .msg { opacity: .9; }
    .exp { margin-top: 72px; display: grid; grid-template-columns: repeat(2,1fr); gap: clamp(24px,4vw,56px); }
@@ -342,10 +333,8 @@
    .lines-wrap { margin-top: 14px; border-radius: 4px; overflow: hidden; background: rgba(0,0,0,.18); aspect-ratio: 16/10; }
    #lines { display: block; width: 100%; height: 100%; }
    .lab-btn { min-height: 44px; padding: 0 16px; border: 1.5px solid #F2F1EC; border-radius: 999px; color: #F2F1EC; background: transparent; font-weight: 600; transition: background .2s, color .2s; }
-   .lab-btn:hover { background: #F2F1EC; color: var(--acc); }
    .pat { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; margin-top: 14px; }
    .pat button { aspect-ratio: 1; border-radius: 4px; border: 0; transition: transform .2s; min-width: 0; }
-   .pat button:hover { transform: scale(.9); }
    #poster { display: block; width: 100%; aspect-ratio: 16/10; border-radius: 4px; cursor: pointer; background: #F2F1EC; }
    .ideas { margin-top: 48px; border-top: 1px solid rgba(242,241,236,.5); }
    .idea { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; border-bottom: 1px solid rgba(242,241,236,.3); color: #F2F1EC; }
@@ -391,4 +380,15 @@
      .lab-card { padding: 14px; }
      .pat { gap: 4px; }
      .exp p { font-size: 15px; }
+   }
+
+   @media (hover: hover) and (pointer: fine) {
+     .case-hero .back:hover { color: var(--pacc); }
+     .next button:hover, .next a:hover { color: var(--acc); }
+     .team-tags span:hover { background: var(--hl); border-color: var(--ink); }
+     .lab a:hover, .lab .link:hover { color: #F2F1EC; background: none; text-decoration: underline; }
+     .lab-back:hover { color: var(--mint); }
+     .snake-ctl button:hover { background: #F2F1EC; color: var(--acc); }
+     .lab-btn:hover { background: #F2F1EC; color: var(--acc); }
+     .pat button:hover { transform: scale(.9); }
    }

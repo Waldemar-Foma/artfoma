@@ -39,6 +39,12 @@ export function initTeam(isHome = false) {
     const on = !card.classList.contains('flipped');
     card.classList.toggle('flipped', on);
     btn.setAttribute('aria-pressed', String(on));
+    const front = card.querySelector('.face.front');
+    const back = card.querySelector('.face.back');
+    if (front) front.setAttribute('aria-hidden', String(on));
+    if (back) back.setAttribute('aria-hidden', String(!on));
+    const label = on ? btn.dataset.flipClose : btn.dataset.flipOpen;
+    if (label) btn.setAttribute('aria-label', label);
   });
 
   if (isHome) {

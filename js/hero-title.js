@@ -53,6 +53,7 @@ export function initHeroTitle() {
   }
 
   hx.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
     lastX = e.clientX;
     lastY = e.clientY;
     if (!raf) raf = requestAnimationFrame(update);

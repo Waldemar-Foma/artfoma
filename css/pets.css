@@ -2,7 +2,7 @@
 .dock:not(.open) .pet { display: none; }
 .pet:focus-visible .hg { outline: 2px solid var(--acc); outline-offset: 4px; border-radius: 50%; }
 .hg { --bgc: var(--ink-dark); --fgc: var(--food); display: block; width: 100%; height: auto; overflow: visible; transition: transform .3s; touch-action: manipulation; }
-.pet:hover .hg, .pet.on .hg { --bgc: var(--food); --fgc: var(--ink-dark); }
+.pet.on .hg { --bgc: var(--food); --fgc: var(--ink-dark); }
 .hg .bg { fill: var(--bgc); transition: fill .3s; }
 .hg .ln { fill: none; stroke: var(--fgc); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; transition: stroke .3s; }
 .hg .eyeDot { fill: var(--fgc); transition: fill .3s, transform .12s; }
@@ -23,7 +23,6 @@
 .tray { display: flex; gap: 10px; justify-content: center; }
 .tray button { width: 52px; height: 52px; border-radius: 50%; background: #F8F7F2; border: 1.5px solid var(--ink-dark); display: grid; place-items: center; touch-action: none; transition: transform .2s, background .2s; color: var(--ink-dark); }
 .tray button svg { width: 30px; height: 30px; }
-.tray button:hover { transform: translateY(-3px); }
 .tray button[aria-pressed=true] { background: var(--ink-dark); box-shadow: 0 0 0 3px rgba(18,18,18,.25); color: #F2F1EC; }
 .tray button[aria-pressed=true] .food { color: #F2F1EC; }
 .tray button.drag { position: fixed; z-index: 95; pointer-events: none; width: 52px; height: 52px; }
@@ -31,6 +30,10 @@
 .stat .bar { height: 8px; border: 1.5px solid var(--ink-dark); border-radius: 999px; overflow: hidden; margin-top: 6px; }
 .stat .bar i { display: block; height: 100%; width: 60%; background: var(--ink-dark); transition: width .5s; }
 .food { width: 30px; height: 30px; }
+@media (hover: hover) and (pointer: fine) {
+  .pet:hover .hg { --bgc: var(--food); --fgc: var(--ink-dark); }
+  .tray button:hover { transform: translateY(-3px); }
+}
 @media (max-width: 900px) { .pet { width: min(220px,62vw); } .bubble { top: -64px; right: auto; left: 50%; margin: 0; transform: translateX(-50%) translateY(6px); width: 220px; max-width: 220px; } .bubble.on { transform: translateX(-50%); } }
 @media (max-width: 700px) { .dock .pet { width: 170px; } .dock .bubble { max-width: 150px; } }
 @media (max-width: 420px) { .dock .bubble { max-width: 130px; } }

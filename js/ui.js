@@ -29,6 +29,7 @@ export function initMagnetic() {
   if (isTouch || !fine || reduce) return;
   document.querySelectorAll('.mag').forEach((b) => {
     b.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
       const r = b.getBoundingClientRect();
       const x = (e.clientX - r.left - r.width / 2) * 0.18;
       const y = (e.clientY - r.top - r.height / 2) * 0.25;
@@ -42,14 +43,14 @@ export function initCursorRing() {
   const ring = document.getElementById('ring');
   if (!ring || isTouch || !fine || reduce) return;
   let rx = 0, ry = 0, tx = 0, ty = 0, raf = 0;
-  window.addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
+  window.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; tx = e.clientX; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
   function loop() {
     rx += (tx - rx) * 0.2; ry += (ty - ry) * 0.2;
     ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
     raf = 0;
     if (Math.abs(tx - rx) > 0.5 || Math.abs(ty - ry) > 0.5) raf = requestAnimationFrame(loop);
   }
-  document.addEventListener('pointerover', (e) => { ring.classList.toggle('big', !!e.target.closest('a,button,.card,.idx button,input,textarea')); });
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') ring.classList.toggle('big', !!e.target.closest('a,button,.card,.idx button,input,textarea')); });
 }
 
 export function initHeaderTone() {
@@ -93,6 +94,7 @@ export function initCounters() {
 export function initPassportsTilt() {
   if (isTouch || !fine || reduce) return;
   document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
     const pp = e.target.closest && e.target.closest('.pp-card');
     if (!pp || pp.classList.contains('flipped')) return;
     const r = pp.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
@@ -105,13 +107,15 @@ export function initDragScroll(root = document) {
   if (isTouch || !fine || reduce) return;
   root.querySelectorAll('.track').forEach((track) => {
     let isDown = false, startX = 0, startScroll = 0, moved = false;
+    let dragPointerId = null;
     let velocity = 0, lastX = 0, lastTime = 0, rafId = 0;
 
     track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
       const card = e.target.closest('.card');
       if (card) card.setAttribute('draggable', 'false');
 
-      isDown = true; moved = false;
+      isDown = true; moved = false; dragPointerId = e.pointerId;
       startX = e.clientX; startScroll = track.scrollLeft;
       lastX = e.clientX; lastTime = performance.now(); velocity = 0;
       
@@ -121,7 +125,7 @@ export function initDragScroll(root = document) {
     });
 
     track.addEventListener('pointermove', (e) => {
-      if (!isDown) return;
+      if (!isDown || e.pointerId !== dragPointerId) return;
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 5) moved = true;
 
@@ -133,8 +137,10 @@ export function initDragScroll(root = document) {
       track.scrollLeft = startScroll - dx;
     });
 
-    const endDrag = () => {
+    const endDrag = (e) => {
+      if (!isDown || (e && e.pointerId !== dragPointerId)) return;
       isDown = false;
+      dragPointerId = null;
       track.classList.remove('drag');
       if (Math.abs(velocity) > 0.1) {
         let v = velocity * 15;
@@ -147,7 +153,7 @@ export function initDragScroll(root = document) {
       }
     };
 
-    track.addEventListener('pointerup', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } endDrag(); });
+    track.addEventListener('pointerup', (e) => { if (!isDown || e.pointerId !== dragPointerId) return; if (moved) { e.preventDefault(); e.stopPropagation(); } endDrag(e); });
     track.addEventListener('pointercancel', endDrag);
     track.addEventListener('pointerleave', () => { if (isDown) endDrag(); });
     track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -174,6 +180,7 @@ export function initHeroTitle() {
 
   if (isTouch || !fine || reduce) return;
   hx.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
     for (const c of chars) {
       const r = c.getBoundingClientRect(); if (!r.width) continue;
       const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));

@@ -5,8 +5,6 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const HUNGER_TICK = 3000;
 const SLEEP_AFTER = 30000;
 const HUNGER_SPEECH = 12000;
-const isTouch = matchMedia('(pointer: coarse)').matches;
-
 export function initPet() {
   const pet = document.getElementById('pet');
   const hg = document.getElementById('hg');
@@ -130,64 +128,70 @@ export function initPet() {
     }
   });
 
-  // Перетаскивание еды (только для мыши)
-  if (!isTouch) {
-    let drag = null;
-    tray.querySelectorAll('[data-food]').forEach((btn) => {
-      btn.addEventListener('pointerdown', (e) => {
-        e.stopPropagation(); // Не даём клику уйти на ежика
-        drag = { btn, type: btn.dataset.food, x: e.clientX, y: e.clientY, moved: false };
-        btn.setPointerCapture(e.pointerId);
-      });
-      
-      btn.addEventListener('pointermove', (e) => {
-        if (!drag || drag.btn !== btn) return;
-        e.stopPropagation();
-        
-        if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) {
-          drag.moved = true;
-          isDragging = true;
-          btn.classList.add('drag');
-        }
-        if (drag.moved) {
-          btn.style.left = e.clientX - 26 + 'px';
-          btn.style.top = e.clientY - 26 + 'px';
-        }
-      });
-      
-      btn.addEventListener('pointerup', (e) => {
-        if (!drag || drag.btn !== btn) return;
-        e.stopPropagation();
-        
-        const d = drag;
-        drag = null;
-        btn.classList.remove('drag');
-        btn.style.left = '';
-        btn.style.top = '';
-        
-        if (d.moved) {
-          const r = hg.getBoundingClientRect();
-          if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) {
-            feed(d.type);
-          } else {
-            say('Положите еду прямо на ежика', 1800);
-          }
-          setTimeout(() => { isDragging = false; }, 50);
-        } else {
-          selectFood(selected === d.type ? null : d.type);
-        }
-      });
+  let foodDrag = null;
+  let suppressFoodClick = false;
+  tray.querySelectorAll('[data-food]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' && e.button !== 0) return;
+      if (!e.isPrimary) return;
+      e.stopPropagation();
+      foodDrag = { btn, type: btn.dataset.food, x: e.clientX, y: e.clientY, moved: false, pointerId: e.pointerId };
+      btn.setPointerCapture(e.pointerId);
     });
-  } else {
-    // Тап по еде на мобильных
-    tray.querySelectorAll('[data-food]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation(); // Чтобы не сработал клик по ежику
+
+    btn.addEventListener('pointermove', (e) => {
+      if (!foodDrag || foodDrag.btn !== btn || foodDrag.pointerId !== e.pointerId) return;
+      if (!foodDrag.moved && Math.hypot(e.clientX - foodDrag.x, e.clientY - foodDrag.y) > 8) {
+        foodDrag.moved = true;
+        isDragging = true;
+        btn.classList.add('drag');
+      }
+      if (foodDrag.moved) {
+        btn.style.left = e.clientX - 26 + 'px';
+        btn.style.top = e.clientY - 26 + 'px';
+      }
+    });
+
+    btn.addEventListener('pointerup', (e) => {
+      if (!foodDrag || foodDrag.btn !== btn || foodDrag.pointerId !== e.pointerId) return;
+      const drag = foodDrag;
+      foodDrag = null;
+      btn.classList.remove('drag');
+      btn.style.left = '';
+      btn.style.top = '';
+      if (!drag.moved) return;
+
+      suppressFoodClick = true;
+      setTimeout(() => { suppressFoodClick = false; }, 0);
+      const r = hg.getBoundingClientRect();
+      if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) {
+        feed(drag.type);
+      } else {
+        say('Положите еду прямо на ежика', 1800);
+      }
+      setTimeout(() => { isDragging = false; }, 50);
+    });
+
+    btn.addEventListener('pointercancel', () => {
+      if (!foodDrag || foodDrag.btn !== btn) return;
+      foodDrag = null;
+      btn.classList.remove('drag');
+      btn.style.left = '';
+      btn.style.top = '';
+      isDragging = false;
+    });
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (suppressFoodClick) {
         e.preventDefault();
-        selectFood(selected === btn.dataset.food ? null : btn.dataset.food);
-      });
+        suppressFoodClick = false;
+        return;
+      }
+      e.preventDefault();
+      selectFood(selected === btn.dataset.food ? null : btn.dataset.food);
     });
-  }
+  });
 
   paintHunger();
   setInterval(() => {
@@ -206,41 +210,38 @@ export function initPet() {
   }, 1000);
 
   // Слежение за курсором (только для мыши)
-  if (!isTouch) {
-    let mx = window.innerWidth / 2;
-    let my = window.innerHeight / 2;
-    let raf = 0;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let mx = window.innerWidth / 2;
+  let my = window.innerHeight / 2;
+  let raf = 0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function lookAt() {
-      if (asleep) return;
-      const r = hg.getBoundingClientRect();
-      if (!r.width) return;
-      const k = r.width / 80;
-      const ex = r.left + 50.5 * k;
-      const ey = r.top + 42.25 * k;
-      const a = Math.atan2(my - ey, mx - ex);
-      const d = Math.min(1.6, Math.hypot(mx - ex, my - ey) / 120);
-      eyeDot.style.transform = `translate(${(Math.cos(a) * d).toFixed(2)}px,${(Math.sin(a) * d).toFixed(2)}px)`;
-    }
-
-    if (!reduce) {
-      window.addEventListener('pointermove', (e) => {
-        // Если тянем еду — не двигаем глаз
-        if (isDragging) return;
-        mx = e.clientX;
-        my = e.clientY;
-        touch();
-        if (!raf) {
-          raf = requestAnimationFrame(() => {
-            raf = 0;
-            lookAt();
-          });
-        }
-      });
-    }
-    lookAt();
+  function lookAt() {
+    if (asleep) return;
+    const r = hg.getBoundingClientRect();
+    if (!r.width) return;
+    const k = r.width / 80;
+    const ex = r.left + 50.5 * k;
+    const ey = r.top + 42.25 * k;
+    const a = Math.atan2(my - ey, mx - ex);
+    const d = Math.min(1.6, Math.hypot(mx - ex, my - ey) / 120);
+    eyeDot.style.transform = `translate(${(Math.cos(a) * d).toFixed(2)}px,${(Math.sin(a) * d).toFixed(2)}px)`;
   }
+
+  if (!reduce) {
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || isDragging) return;
+      mx = e.clientX;
+      my = e.clientY;
+      touch();
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          lookAt();
+        });
+      }
+    });
+  }
+  lookAt();
 
   const dock = document.getElementById('dock');
   const dockTg = document.getElementById('dockTg');

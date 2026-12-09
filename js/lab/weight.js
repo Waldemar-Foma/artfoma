@@ -22,6 +22,7 @@ export function initWeight() {
   if (!fine || reduce) return;
   
   WG.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
     for (const c of spans) {
       const r = c.getBoundingClientRect(); if (!r.width) continue;
       const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));

@@ -1,5 +1,5 @@
 // js/main.js
-import { initAccordions, initReveal, initMagnetic, initCursorRing, initHeaderTone, initCounters, initPassportsTilt, initDragScroll, initHeroTitle } from './ui.js';
+import { initAccordions, initReveal, initMagnetic, initCursorRing, initHeaderTone, initCounters, initDragScroll, initHeroTitle } from './ui.js';
 import { initMenu } from './menu.js';
 import { initPet } from './pet.js';
 import { initContentBlocks } from './content-blocks.js';
@@ -16,6 +16,7 @@ document.documentElement.classList.add('js');
 function boot() {
   // 1. Глобальные штуки (работают на всех страницах)
   initMenu();
+  initFooterDockVisibility();
   initPet();
   initAccordions();
   initReveal();
@@ -44,10 +45,6 @@ function boot() {
     initContentBlocks();
     initCalculator();
   }
-  else if (path.includes('team.html')) {
-    initTeam(false);
-    initPassportsTilt();
-  }
   else if (path.includes('case.html')) {
     initCase();
   }
@@ -59,6 +56,15 @@ function boot() {
   }
 
   highlightNav();
+}
+
+function initFooterDockVisibility() {
+  const footer = document.querySelector('.site-footer');
+  if (!footer || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    document.body.classList.toggle('footer-visible', entry.isIntersecting);
+  }, { rootMargin: '0px 0px -96px 0px' });
+  observer.observe(footer);
 }
 
 function highlightNav() {
